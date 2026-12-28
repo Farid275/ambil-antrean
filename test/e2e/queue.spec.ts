@@ -1,6 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 
+declare global {
+  interface Window { BarcodeDetector?: unknown }
+}
+
 /** Mencatat kesalahan di browser, termasuk pelanggaran CSP. */
 function watch(page: Page) {
   const problems: string[] = []
@@ -255,6 +259,34 @@ test('sambungan putus: layar bilang begitu, lalu pulih sendiri', async ({ page, 
 const live = (page: Page) => page.waitForEvent('websocket').then((socket) =>
   socket.waitForEvent('framereceived', (frame) => String(frame.payload).includes('postgres_changes')))
 
+test('jawaban yang terlambat tidak menghapus tulisan sambungan terputus', async ({ page, browser }) => {
+  const path = await createQueue(page, 'Terlambat')
+  const guest = await take(browser, path)
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  let first = true
+  await guest.route('**/api/nomor/**', async (route) => {
+    if (!first) return route.abort()
+    first = false
+    const response = await route.fetch()
+    await held
+    await route.fulfill({ response })
+  })
+  const asked = guest.waitForRequest('**/api/nomor/**')
+  await guest.evaluate(() => window.dispatchEvent(new Event('online')))
+  await asked
+  await guest.evaluate(() => window.dispatchEvent(new Event('offline')))
+  await expect(guest.getByText(/Sambungan terputus/)).toBeVisible()
+  const answered = guest.waitForResponse('**/api/nomor/**')
+  release()
+  await answered
+  // Diperiksa berulang selama satu detik, karena tulisannya dulu sempat hilang lalu muncul lagi.
+  for (let i = 0; i < 10; i++) {
+    expect(await guest.getByText(/Sambungan terputus/).isVisible()).toBe(true)
+    await guest.waitForTimeout(100)
+  }
+})
+
 test('siaran sampai tanpa bertanya ke server, dan tersambung lagi setelah putus', async ({ page, browser }) => {
   const path = await createQueue(page, 'Siaran', { counters: 2 })
   const context = await browser.newContext({ viewport: { width: 375, height: 740 }, locale: 'id-ID', baseURL: 'http://localhost:5179' })
@@ -337,6 +369,15 @@ test('layar TV mengikuti panggilan dan menyuarakannya', async ({ page, browser, 
     'Nomor antrean A, nol nol dua. Silakan ke Loket 2.',
   ])
 
+  // Mengganti nama loket mengubah tulisannya, tetapi tidak memanggil ulang.
+  const settings = await page.context().newPage()
+  await settings.goto(`${page.url()}/atur`)
+  await settings.getByLabel('Nama Loket 2').fill('Poli Gigi')
+  await settings.getByRole('button', { name: 'Simpan nama' }).click()
+  await expect(tv.getByText('Silakan ke Poli Gigi')).toBeVisible({ timeout: 2_000 })
+  await tv.waitForTimeout(1_800)
+  expect(await spoken()).toHaveLength(2)
+
   // Panggil ulang dari loket lain menampilkan nomor itu lagi sebagai yang utama.
   await page.getByLabel('Loket').selectOption('Loket 1')
   await page.getByRole('button', { name: 'Panggil ulang' }).click()
@@ -350,6 +391,92 @@ test('layar TV mengikuti panggilan dan menyuarakannya', async ({ page, browser, 
   await expect(tv.getByText('Antrean sedang tutup')).toBeVisible({ timeout: 2_000 })
   expect((await request.get('/api/tv/tidak-ada')).status()).toBe(404)
   expect(problems).toEqual([])
+})
+
+test('pengaturan: ubah data, atur loket, lalu hapus', async ({ page, browser }) => {
+  const problems = watch(page)
+  const path = await createQueue(page, 'Klinik Lama', { counters: 2 })
+  const guest = await take(browser, path)
+  await page.getByRole('link', { name: 'Pengaturan' }).click()
+  await expect(page.getByRole('heading', { name: 'Data antrean' })).toBeVisible()
+  await accessible(page)
+
+  await page.getByLabel('Nama tempat').fill('Klinik Baru')
+  await page.getByLabel('Huruf awal nomor').fill('b')
+  await expect(page.getByText(/Huruf awal nomor mereka ikut berubah/)).toBeVisible()
+  await page.getByLabel('Maksimal menunggu').fill('1')
+  await page.getByRole('button', { name: 'Simpan', exact: true }).click()
+  await expect(page.getByText('Tersimpan.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Klinik Baru', level: 1 })).toBeVisible()
+  await expect(page.getByLabel('Huruf awal nomor')).toHaveValue('B')
+  await expect(guest.getByText('B-001', { exact: true })).toBeVisible({ timeout: 2_000 })
+  await expect((await visit(browser, path)).getByText('Antrean sedang penuh.')).toBeVisible()
+
+  await page.getByLabel('Tambah loket').fill('Poli Gigi')
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click()
+  await expect(page.getByText('Poli Gigi ditambahkan.')).toBeVisible()
+  await page.getByLabel('Tambah loket').fill('Poli Gigi')
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click()
+  await expect(page.getByText('Nama itu sudah dipakai.')).toBeVisible()
+  for (const name of ['Loket 1', 'Loket 2']) {
+    await page.getByRole('button', { name: `Nonaktifkan ${name}` }).click()
+    await expect(page.getByRole('button', { name: `Aktifkan ${name}`, exact: true })).toBeVisible()
+  }
+  await page.getByRole('button', { name: 'Nonaktifkan Poli Gigi' }).click()
+  await expect(page.getByText('Harus ada minimal satu loket yang aktif.')).toBeVisible()
+  await page.setViewportSize({ width: 320, height: 640 })
+  await noSideScroll(page)
+
+  await page.getByRole('button', { name: 'Hapus antrean' }).click()
+  await expect(page.getByText(/Masih ada 1 orang di antrean. Antrean yang dihapus/)).toBeVisible()
+  await accessible(page)
+  await page.getByRole('button', { name: 'Jangan hapus' }).click()
+  await page.getByRole('button', { name: 'Hapus antrean' }).click()
+  await page.getByRole('button', { name: 'Ya, hapus' }).click()
+  await expect(page.getByText('Belum ada antrean.')).toBeVisible()
+  await expect(guest.getByText('Antrean sudah ditutup', { exact: true })).toBeVisible({ timeout: 2_000 })
+  expect((await page.request.get(path)).status()).toBe(404)
+  expect(problems).toEqual([])
+})
+
+test('poster: satu halaman A4, dan QR-nya terbaca', async ({ page }) => {
+  const name = 'Pusat Kesehatan Masyarakat Kecamatan Kebayoran Baru Selatan'
+  const path = await createQueue(page, name)
+  await page.getByRole('link', { name: 'Poster QR' }).click()
+  const poster = page.getByRole('article', { name: 'Pratinjau poster' })
+  await expect(poster.getByText(name)).toBeVisible()
+  await accessible(page)
+
+  // Semua isi harus ada di dalam kertas. Sisanya cukup untuk satu baris lagi, karena alamat situsnya nanti lebih panjang.
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 800 })
+    await noSideScroll(page)
+    const spare = await poster.evaluate((el) => (el.getBoundingClientRect().bottom - el.lastElementChild!.getBoundingClientRect().bottom) / el.clientWidth)
+    expect(spare).toBeGreaterThan(0.06)
+  }
+
+  const read = await poster.locator('svg').evaluate(async (svg) => {
+    if (!('BarcodeDetector' in window)) return null
+    const image = new Image()
+    const copy = svg.cloneNode(true) as SVGElement
+    copy.setAttribute('width', '600')
+    copy.setAttribute('height', '600')
+    image.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`
+    await image.decode()
+    const canvas = Object.assign(document.createElement('canvas'), { width: 800, height: 800 })
+    const paper = canvas.getContext('2d')!
+    paper.fillStyle = '#fff'
+    paper.fillRect(0, 0, 800, 800)
+    paper.drawImage(image, 100, 100)
+    const Detector = window.BarcodeDetector as new (o: object) => { detect(c: HTMLCanvasElement): Promise<{ rawValue: string }[]> }
+    return (await new Detector({ formats: ['qr_code'] }).detect(canvas))[0]?.rawValue ?? 'tidak terbaca'
+  })
+  test.info().annotations.push({ type: 'QR', description: String(read) })
+  if (read !== null) expect(read).toBe(`http://localhost:5179${path}`)
+
+  const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1')
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1)
+  expect(pdf).toMatch(/MediaBox\s*\[0 0 59[45][\d.]* 84[12][\d.]*\]/)
 })
 
 test('orang lain tidak bisa membuka panel, dan cookie serta header terkunci', async ({ page, browser, request }) => {
@@ -367,6 +494,7 @@ test('orang lain tidak bisa membuka panel, dan cookie serta header terkunci', as
   await guest.waitForURL('**/antrean/baru')
   expect((await guest.goto(panel))!.status()).toBe(404)
   expect((await guest.request.get(`/api/antrean/${id}`)).status()).toBe(404)
+  for (const part of ['atur', 'poster']) expect((await guest.request.get(`${panel}/${part}`)).status()).toBe(404)
   expect((await page.request.get(`/api/antrean/${id}`)).status()).toBe(200)
 
   for (const cookie of (await page.context().cookies()).filter((c) => c.name.startsWith('sb-'))) {

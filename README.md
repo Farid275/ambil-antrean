@@ -8,7 +8,7 @@ Antrean online untuk klinik, barbershop, atau bazar. Pengunjung scan QR, mengamb
 | --- | --- |
 | ![Panel panggil dengan dua loket dan daftar yang menunggu](docs/panel.png) | ![Layar HP saat menunggu dan saat dipanggil](docs/hp.png) |
 
-**Status:** masih dikerjakan dan belum tayang. Yang sudah jalan: ambil nomor, panel panggil, pembaruan langsung, dan layar TV. Berikutnya: login Google, pengaturan, poster QR, dan halaman depan.
+**Status:** masih dikerjakan dan belum tayang. Yang sudah jalan: ambil nomor, panel panggil, pembaruan langsung, layar TV, pengaturan, dan poster QR. Berikutnya: login Google dan halaman depan.
 
 ## Menjalankan
 

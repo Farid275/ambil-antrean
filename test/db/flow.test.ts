@@ -103,6 +103,15 @@ describe('alur antrean', () => {
     await expect(db.owner(owner, 'call_next', queue.id, queue.counters[0], null)).rejects.toThrow('not_found')
   })
 
+  test('pengaturan memuat loket nonaktif, dan yang aktif lebih dulu', async () => {
+    const queue = await db.openQueue(owner, 2)
+    await db.owner(owner, 'update_counter', queue.counters[0], 'Loket 1', false)
+    await db.owner(owner, 'update_queue', queue.id, 'Klinik', 'B', 7, 30)
+    const settings = await db.owner(owner, 'owner_settings', queue.id)
+    expect(settings).toMatchObject({ name: 'Klinik', prefix: 'B', est_minutes: 7, max_waiting: 30, in_line: 0 })
+    expect(settings.counters.map((c: { name: string; is_active: boolean }) => [c.name, c.is_active])).toEqual([['Loket 2', true], ['Loket 1', false]])
+  })
+
   test('awalan, nama, dan loket yang diganti langsung disiarkan', async () => {
     const queue = await db.openQueue(owner)
     await db.take(queue.slug)

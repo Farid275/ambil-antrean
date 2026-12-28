@@ -1,6 +1,6 @@
 # Rancangan Ambil Antrean
 
-Status: database, halaman ambil nomor, panel panggil, siaran langsung, dan layar TV selesai dan diuji di laptop dengan tiruan Supabase. Belum dipasang di Supabase asli. Diperbarui 28 Desember 2026.
+Status: database, halaman ambil nomor, panel panggil, siaran langsung, layar TV, pengaturan, dan poster QR selesai dan diuji di laptop dengan tiruan Supabase. Belum dipasang di Supabase asli. Diperbarui 28 Desember 2026.
 
 Ambil Antrean membuat tempat usaha apa pun bisa membuka antrean sendiri. Pengunjung scan QR, mengambil nomor tanpa akun, lalu memantau gilirannya dari HP.
 
@@ -21,7 +21,8 @@ Ambil Antrean membuat tempat usaha apa pun bisa membuka antrean sendiri. Pengunj
 | `/antrean` | Daftar antrean milik pemilik |
 | `/antrean/baru` | Nama tempat, awalan nomor, jumlah loket, perkiraan menit per orang |
 | `/antrean/[id]` | Panel panggil |
-| `/antrean/[id]/atur` | Ubah data antrean dan loket, cetak poster QR |
+| `/antrean/[id]/atur` | Ubah data antrean dan loket, hapus antrean |
+| `/antrean/[id]/poster` | Poster QR A4 siap cetak |
 | `/a/[slug]` | Tujuan QR: jumlah orang yang menunggu dan tombol **Ambil nomor** |
 | `/nomor/[token]` | Nomor milik pengunjung, sisa antrean, perkiraan tunggu, tombol batal |
 | `/tv/[slug]` | Nomor yang dipanggil, loketnya, dan beberapa nomor berikutnya |
@@ -237,6 +238,7 @@ Tugas harian: hapus antrean percobaan yang berumur lebih dari 24 jam, tutup sesi
 - Nyalakan akun anonim di Authentication.
 - Matikan *Allow public access* di Realtime Settings, supaya hanya saluran privat yang bisa dipakai.
 - Uji sambungan ke saluran privat dengan kunci publik, dan uji beban sampai batas 200 koneksi dan 100 pesan per detik.
+- Pastikan QR di poster memakai alamat tetap situs, bukan alamat sementara Vercel.
 - Uji ulang login, pembaruan sesi, siaran, dan hak akses bawaan. Tiruan lokal tidak menirukan semuanya.
 
 ## Batas versi pertama
@@ -265,7 +267,7 @@ Kekurangan yang diterima:
 1. Database, fungsi, dan uji 1-6. **Selesai.**
 2. Pengunjung mengambil nomor dan pemilik memanggil. **Selesai.** Uji 7 lolos.
 3. Pembaruan langsung dan layar TV. **Selesai.** 100 layar dan 50 pengambil nomor bersamaan lolos di laptop. Batas Supabase asli belum diuji.
-4. Login Google, pengaturan, dan poster QR.
+4. Pengaturan dan poster QR. **Selesai.** Login Google menyusul, karena butuh proyek Supabase dan Google Cloud.
 5. Halaman depan, mode coba, uji aksesibilitas, dan README.
 
 ## Teknologi

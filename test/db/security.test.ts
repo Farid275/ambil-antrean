@@ -6,7 +6,7 @@ const OWNER_FUNCTIONS = [
   'open_queue', 'pause_queue', 'recall_ticket', 'return_ticket', 'skip_ticket', 'update_counter', 'update_queue',
 ]
 /** Bacaan pemilik: berjalan dengan haknya sendiri, jadi tidak punya pasangan di skema private. */
-const OWNER_READS = ['owner_queue', 'owner_queues']
+const OWNER_READS = ['owner_queue', 'owner_queues', 'owner_settings']
 const SERVER_FUNCTIONS = ['run_cleanup', 'visitor_cancel', 'visitor_queue', 'visitor_take', 'visitor_ticket']
 const TABLES = ['queues', 'counters', 'sessions', 'tickets']
 const DENIED = /permission denied/
@@ -143,6 +143,8 @@ describe('pemilik lain', () => {
     expect(await db.owner(mallory, 'owner_queue', queue.id)).toBeNull()
     expect(await db.owner(alice, 'owner_queues')).toMatchObject([{ id: queue.id, waiting: 1 }])
     expect(await db.owner(mallory, 'owner_queues')).toEqual([])
+    expect(await db.owner(alice, 'owner_settings', queue.id)).toMatchObject({ id: queue.id, in_line: 2 })
+    expect(await db.owner(mallory, 'owner_settings', queue.id)).toBeNull()
   })
 
   test('Mallory tidak bisa memanggil antrean Alice ke loketnya, atau antreannya ke loket Alice', async () => {

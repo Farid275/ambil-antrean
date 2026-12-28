@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { encode } from 'uqr'
+import { QrCode, useVisitorUrl } from '@/components/qr-code'
 import { offlineText, useLive } from '@/components/use-live'
 import { formatNumber } from '@/lib/format'
 import { applyToQueue, type LiveConfig } from '@/lib/live'
@@ -8,11 +8,11 @@ import type { QueueState, VisitorQueue } from '@/lib/types'
 import { Announcer } from './announcer'
 
 const stateOf = (queue: VisitorQueue) => queue.state
-const keysOf = (state: QueueState | null) => new Set(state?.called.map((c) => `${state.session}:${c.number}:${c.counter}`))
+const keysOf = (state: QueueState | null) => new Set(state?.called.map((c) => `${state.session}:${c.number}`))
 /** Berapa lama nomor yang baru dipanggil memenuhi layar dengan warna lime. */
 const HIGHLIGHT = 8_000
 
-export function Screen({ initial, live }: { initial: VisitorQueue; live: LiveConfig }) {
+export function Screen({ initial, live, origin }: { initial: VisitorQueue; live: LiveConfig; origin: string | null }) {
   const [fresh, setFresh] = useState<{ number: number } | null>(null)
   const [started, setStarted] = useState(false)
   const announcer = useRef<Announcer | null>(null)
@@ -34,12 +34,13 @@ export function Screen({ initial, live }: { initial: VisitorQueue; live: LiveCon
     announcer.current?.say({ prefix, ...call })
   }
 
-  // Nomor yang belum pernah terlihat di loket itu berarti baru dipanggil. Yang paling lama disebut dulu.
+  // Nomor yang tadinya tidak dipanggil berarti baru dipanggil. Yang paling lama disebut dulu.
+  // Nama loket tidak ikut dibandingkan, karena bisa diganti di pengaturan.
   useEffect(() => {
     const before = seen.current
     seen.current = keysOf(state)
     for (const call of state?.called.toReversed() ?? []) {
-      if (!before.has(`${state!.session}:${call.number}:${call.counter}`)) announce(state!.prefix, call)
+      if (!before.has(`${state!.session}:${call.number}`)) announce(state!.prefix, call)
     }
   }, [state])
 
@@ -109,27 +110,15 @@ export function Screen({ initial, live }: { initial: VisitorQueue; live: LiveCon
             <ol>{state.waiting.slice(0, 5).map((number) => <li key={number}>{label(number)}</li>)}</ol>
           </div>
         )}
-        {state?.status === 'open' && <JoinCode slug={queue.slug} />}
+        {state?.status === 'open' && <JoinCode slug={queue.slug} origin={origin} />}
         {state?.status === 'paused' && <p className="tv-label">Pengambilan nomor sedang dijeda</p>}
       </footer>
     </main>
   )
 }
 
-/** Alamatnya diambil dari browser, supaya selalu sama dengan situs yang sedang dibuka. */
-function JoinCode({ slug }: { slug: string }) {
-  const [url, setUrl] = useState('')
-  useEffect(() => setUrl(new URL(`/a/${slug}`, location.href).href), [slug])
+function JoinCode({ slug, origin }: { slug: string; origin: string | null }) {
+  const url = useVisitorUrl(slug, origin)
   if (!url) return null
-  const { size, data } = encode(url, { ecc: 'M', border: 3 })
-  const path = data.flatMap((row, y) => row.flatMap((on, x) => (on ? `M${x} ${y}h1v1h-1z` : []))).join('')
-  return (
-    <div className="tv-join">
-      <p>Scan untuk ambil nomor</p>
-      <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`Kode QR ke ${url}`} shapeRendering="crispEdges">
-        <path fill="#fff" d={`M0 0h${size}v${size}H0z`} />
-        <path fill="#0c2a22" d={path} />
-      </svg>
-    </div>
-  )
+  return <div className="tv-join"><p>Scan untuk ambil nomor</p><QrCode url={url} /></div>
 }

@@ -2,7 +2,7 @@ import 'server-only'
 import { cache } from 'react'
 import { isOutage } from './outage'
 import { ownerClient, rpc } from './supabase'
-import type { OwnerQueue, OwnerQueueSummary } from './types'
+import type { OwnerQueue, OwnerQueueSummary, OwnerSettings } from './types'
 
 /**
  * Memeriksa tanda tangan sesi, bukan hanya isi cookie. Kalau layanannya terganggu,
@@ -18,3 +18,5 @@ export const isSignedIn = cache(async () => {
 export const getOwnerQueues = async () => rpc<OwnerQueueSummary[]>(await ownerClient(), 'owner_queues')
 
 export const getOwnerQueue = async (id: string) => rpc<OwnerQueue | null>(await ownerClient(), 'owner_queue', { p_queue: id })
+
+export const getOwnerSettings = async (id: string) => rpc<OwnerSettings | null>(await ownerClient(), 'owner_settings', { p_queue: id })

@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useEffect, useRef, useState, useTransition, type FormEvent } from 'react'
 import { offlineText, useLive } from '@/components/use-live'
 import { messages, type Result } from '@/lib/errors'
@@ -80,6 +81,8 @@ export function Panel({ initial, live }: { initial: OwnerQueue; live: LiveConfig
             <a href={path} target="_blank" rel="noreferrer">Halaman pengunjung</a>
             <button className="link" type="button" onClick={copy}>Salin alamat</button>
             <a href={`/tv/${queue.slug}`} target="_blank" rel="noreferrer">Layar TV</a>
+            <Link href={`/antrean/${queue.id}/poster`}>Poster QR</Link>
+            <Link href={`/antrean/${queue.id}/atur`}>Pengaturan</Link>
           </p>
         </div>
         {queue.status !== 'closed' && (

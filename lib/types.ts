@@ -52,6 +52,19 @@ export interface OwnerQueue {
   can_resume: boolean
 }
 
+export interface OwnerSettings {
+  id: string
+  name: string
+  slug: string
+  prefix: string
+  est_minutes: number
+  max_waiting: number
+  expires_at: string | null
+  /** Orang yang menunggu atau sedang dipanggil. */
+  in_line: number
+  counters: { id: string; name: string; is_active: boolean }[]
+}
+
 export interface OwnerQueueSummary {
   id: string
   name: string

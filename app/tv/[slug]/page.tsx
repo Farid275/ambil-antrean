@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import { liveConfig } from '@/lib/live-config'
+import { siteOrigin } from '@/lib/site'
 import { getQueue } from '@/lib/visitor'
 import { Screen } from './screen'
 
@@ -14,5 +15,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     // error.tsx menawarkan "Coba lagi".
     throw new Error('Antrean tidak bisa dimuat')
   }
-  return <Screen initial={result.data} live={liveConfig(result.data.id)} />
+  return <Screen initial={result.data} live={liveConfig(result.data.id)} origin={siteOrigin()} />
 }

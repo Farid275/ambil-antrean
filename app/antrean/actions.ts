@@ -38,6 +38,27 @@ export async function createQueue(_previous: CreateState, form: FormData): Promi
   redirect(`/antrean/${result.data.id}`)
 }
 
+export interface SettingsState {
+  error: ErrorCode | null
+  /** Bertambah setiap kali berhasil disimpan. */
+  saved: number
+  values: { name: string; prefix: string; minutes: string; max: string }
+}
+
+export async function updateQueue(queue: string, previous: SettingsState, form: FormData): Promise<SettingsState> {
+  const text = (key: string) => String(form.get(key) ?? '')
+  const values = { name: text('name'), prefix: text('prefix').trim().toUpperCase(), minutes: text('minutes'), max: text('max') }
+  const [minutes, max] = [Number(values.minutes), Number(values.max)]
+  const saved = Number(previous?.saved) || 0
+  if (!Number.isInteger(minutes) || !Number.isInteger(max)) return { error: 'invalid_input', saved, values }
+  const result = await run('update_queue', { p_queue: queue, p_name: values.name, p_prefix: values.prefix, p_est_minutes: minutes, p_max_waiting: max })
+  return result.ok ? { error: null, saved: saved + 1, values } : { error: result.error, saved, values }
+}
+
+export const deleteQueue = async (queue: string) => run('delete_queue', { p_queue: queue })
+export const addCounter = async (queue: string, name: string) => run<string>('add_counter', { p_queue: queue, p_name: name })
+export const updateCounter = async (counter: string, name: string, active: boolean) =>
+  run('update_counter', { p_counter: counter, p_name: name, p_active: active })
 export const openQueue = async (queue: string, resume: boolean) => run<string>('open_queue', { p_queue: queue, p_resume: resume })
 export const pauseQueue = async (queue: string, paused: boolean) => run('pause_queue', { p_queue: queue, p_paused: paused })
 export const closeQueue = async (queue: string) => run('close_queue', { p_queue: queue })

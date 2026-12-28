@@ -121,7 +121,7 @@ html[data-called='true'] body { background: var(--lime); }
 .panel { display: grid; gap: 1rem; }
 .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; }
 .panel-head > div:first-child { flex: 1 1 18rem; min-width: 0; }
-.panel-head p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; color: var(--soft); }
+.panel-head p, .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; color: var(--soft); }
 .select { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; }
 .panel-message { display: grid; gap: 0.5rem; min-height: 1.65rem; }
 .panel-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 4rem); align-items: start; }
@@ -175,7 +175,43 @@ html[data-called='true'] body { background: var(--lime); }
 .tv-join svg { flex: none; width: calc(12 * var(--u)); height: calc(12 * var(--u)); border-radius: calc(0.8 * var(--u)); }
 .tv-problem { flex: none; padding: 0.6em 1em; border-radius: 10px; background: var(--white); color: var(--ink); }
 
+/* ---------- pengaturan ---------- */
+.settings { display: grid; gap: 3rem; padding-bottom: 2rem; }
+.settings .add { width: 100%; }
+.counter { display: flex; align-items: center; gap: 1rem; width: 100%; padding-block: 0.5rem; }
+.counter input { flex: 1; min-width: 0; }
+.counter span { flex: none; color: var(--soft); }
+.counter .link { flex: none; min-width: 6.5rem; text-align: right; }
+.button.is-danger { border-color: var(--bad); color: var(--bad); }
+
+/* ---------- poster ---------- */
+/* Semua ukuran mengikuti lebar kertas, jadi pratinjau dan cetakannya sama persis. */
+.poster-page { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 40rem); justify-content: center; align-items: start; gap: 3rem clamp(2rem, 6vw, 5rem); padding: clamp(1.5rem, 6vh, 4rem) 1.25rem; }
+.poster-tools { display: grid; gap: 1.25rem; justify-items: start; }
+.poster { container-type: inline-size; aspect-ratio: 210 / 297; width: 100%; background: var(--white); box-shadow: 0 1px 0 #0c2a221f, 0 18px 40px #0c2a2217; overflow: hidden; }
+.poster > * { margin-inline: 9cqi; }
+.poster header { margin-top: 9cqi; }
+.poster-name { font-size: 8.4cqi; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.has-long-name .poster-name { font-size: 6.2cqi; }
+.poster-lead { margin-top: 1.6cqi; font-size: 4.6cqi; line-height: 1.2; }
+.poster-code .qr { display: block; width: 62cqi; margin-block: 7cqi; }
+.has-long-name .poster-code .qr { width: 50cqi; margin-block: 6cqi; }
+.poster ol { display: grid; gap: 1.6cqi; padding-top: 4cqi; border-top: 0.5cqi dashed var(--edge-line); counter-reset: step; font-size: 3.3cqi; line-height: 1.3; }
+.poster li { display: grid; grid-template-columns: 5cqi 1fr; counter-increment: step; }
+.poster li::before { content: counter(step); font-weight: 700; }
+.poster li strong { display: contents; font-weight: 700; }
+.poster-url { margin-top: 3cqi; font-size: 2.6cqi; line-height: 1.3; overflow-wrap: anywhere; }
+
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  body { background: #fff; }
+  .poster-tools { display: none; }
+  .poster-page { display: block; padding: 0; }
+  .poster { width: 210mm; height: 296mm; aspect-ratio: auto; box-shadow: none; print-color-adjust: exact; }
+}
+
 @media (max-width: 52rem) {
+  .poster-page { grid-template-columns: minmax(0, 40rem); }
   .home, .panel-body { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-aspect-ratio: 1/1) {

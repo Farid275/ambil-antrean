@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.pgdata*/
+.claude/
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+AGENTS.md
+CLAUDE.md

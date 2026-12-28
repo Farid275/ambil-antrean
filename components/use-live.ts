@@ -27,15 +27,16 @@ export function useLive<T>(api: string, initial: T, live: LiveConfig, { apply, s
   const [problem, setProblem] = useState<'offline' | 'gone' | null>(null)
   const known = useRef(initial)
   const events = useRef(0)
+  const cuts = useRef(0)
   const running = useRef<Promise<void> | null>(null)
   const queued = useRef<Promise<void> | null>(null)
   const alive = useRef(true)
 
-  const show = useCallback((next: T) => {
+  const show = useCallback((next: T, online: boolean) => {
     known.current = next
     setData(next)
     setUpdatedAt(new Date())
-    setProblem(null)
+    if (online) setProblem(null)
   }, [])
 
   /** Selesai setelah ada jawaban yang dimintanya sesudah dipanggil. Panggilan beruntun digabung. */
@@ -49,6 +50,9 @@ export function useLive<T>(api: string, initial: T, live: LiveConfig, { apply, s
     }
     const load = async () => {
       const before = events.current
+      // Jawaban yang diminta sebelum sambungan putus tidak membuktikan apa-apa tentang sekarang.
+      const cutsBefore = cuts.current
+      const online = () => cuts.current === cutsBefore
       try {
         const response = await fetch(api, { cache: 'no-store', signal: AbortSignal.timeout(8_000) })
         if (response.status === 404) return setProblem('gone')
@@ -56,11 +60,11 @@ export function useLive<T>(api: string, initial: T, live: LiveConfig, { apply, s
         const next = (await response.json()) as T
         if (stateOf) {
           const order = compareStates(stateOf(next), stateOf(known.current))
-          if (order === 'older') return setProblem(null)
+          if (order === 'older') return online() ? setProblem(null) : undefined
           // Ada siaran selagi menunggu, dan urutannya tidak bisa dipastikan: tanya sekali lagi.
           if (order === 'unknown' && events.current !== before) return void refresh()
         }
-        show(next)
+        show(next, online())
       } catch {
         if (alive.current) setProblem('offline')
       }
@@ -75,7 +79,7 @@ export function useLive<T>(api: string, initial: T, live: LiveConfig, { apply, s
     if (order === 'older') return
     if (order !== 'same') {
       const next = apply(known.current, state)
-      if (next) show(next)
+      if (next) show(next, navigator.onLine)
       else void refresh()
     }
     onEvent?.(event, state)
@@ -101,7 +105,11 @@ export function useLive<T>(api: string, initial: T, live: LiveConfig, { apply, s
       if (!stopped) timer = setTimeout(check, connected ? SAFETY_CHECK : fallback)
     }
     const wake = () => { if (!document.hidden) void check() }
-    const offline = () => setProblem('offline')
+    const offline = () => {
+      cuts.current++
+      setProblem('offline')
+      void check()
+    }
 
     // Dimuat terpisah, supaya nomor tampil dulu di HP yang lambat.
     import('@supabase/realtime-js').then(({ RealtimeClient }) => {

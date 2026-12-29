@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 
+const BASE = process.env.BASE_URL ?? 'http://localhost:5179'
+
 declare global {
   interface Window { BarcodeDetector?: unknown }
 }
@@ -31,7 +33,7 @@ async function createQueue(page: Page, name: string, { counters = 1, open = true
 }
 
 async function visit(browser: Browser, path: string) {
-  const context = await browser.newContext({ viewport: { width: 375, height: 740 }, locale: 'id-ID', baseURL: 'http://localhost:5179' })
+  const context = await browser.newContext({ viewport: { width: 375, height: 740 }, locale: 'id-ID', baseURL: BASE })
   const page = await context.newPage()
   await page.goto(path)
   return page
@@ -165,7 +167,7 @@ test('gambar tautan tersedia, dan tugas harian terkunci', async ({ page, request
 })
 
 test('halaman depan: diam kalau perangkat meminta gerakan dikurangi', async ({ browser }) => {
-  const page = await (await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:5179' })).newPage()
+  const page = await (await browser.newContext({ reducedMotion: 'reduce', baseURL: BASE })).newPage()
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Jalankan contoh' })).toBeVisible()
   await page.waitForTimeout(4_500)
@@ -256,7 +258,7 @@ test('layar TV yang ramai tetap muat dalam satu layar', async ({ page, browser }
 })
 
 test('jam kedaluwarsa memakai zona waktu pemilik', async ({ browser }) => {
-  const context = await browser.newContext({ timezoneId: 'Pacific/Kiritimati', locale: 'id-ID', baseURL: 'http://localhost:5179' })
+  const context = await browser.newContext({ timezoneId: 'Pacific/Kiritimati', locale: 'id-ID', baseURL: BASE })
   const page = await context.newPage()
   await createQueue(page, 'Zona')
   const hour = new Date().toLocaleString('id-ID', { timeZone: 'Pacific/Kiritimati', hour: '2-digit' })
@@ -351,7 +353,7 @@ test('jawaban yang terlambat tidak menghapus tulisan sambungan terputus', async 
 
 test('siaran sampai tanpa bertanya ke server, dan tersambung lagi setelah putus', async ({ page, browser }) => {
   const path = await createQueue(page, 'Siaran', { counters: 2 })
-  const context = await browser.newContext({ viewport: { width: 375, height: 740 }, locale: 'id-ID', baseURL: 'http://localhost:5179' })
+  const context = await browser.newContext({ viewport: { width: 375, height: 740 }, locale: 'id-ID', baseURL: BASE })
   const guest = await context.newPage()
   let cut = () => {}
   await guest.routeWebSocket(/realtime/, (socket) => { socket.connectToServer(); cut = () => socket.close({ code: 1012 }) })
@@ -395,7 +397,7 @@ test('jaringan yang memblokir siaran: tetap jalan dengan pengecekan berkala', as
 test('layar TV mengikuti panggilan dan menyuarakannya', async ({ page, browser, request }) => {
   const path = await createQueue(page, 'Klinik TV', { counters: 2 })
   const slug = path.split('/').at(-1)!
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'id-ID', baseURL: 'http://localhost:5179' })
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'id-ID', baseURL: BASE })
   const tv = await context.newPage()
   const problems = watch(tv)
   await tv.addInitScript(() => {
@@ -410,7 +412,7 @@ test('layar TV mengikuti panggilan dan menyuarakannya', async ({ page, browser, 
   await tv.goto(`/tv/${slug}`)
   await connected
   await expect(tv.getByText('Belum ada yang dipanggil')).toBeVisible()
-  await expect(tv.getByRole('img', { name: `Kode QR ke http://localhost:5179${path}` })).toBeVisible()
+  await expect(tv.getByRole('img', { name: `Kode QR ke ${BASE}${path}` })).toBeVisible()
   await accessible(tv)
 
   await take(browser, path, 'Nama Rahasia')
@@ -534,7 +536,7 @@ test('poster: satu halaman A4, dan QR-nya terbaca', async ({ page }) => {
     return (await new Detector({ formats: ['qr_code'] }).detect(canvas))[0]?.rawValue ?? 'tidak terbaca'
   })
   test.info().annotations.push({ type: 'QR', description: String(read) })
-  if (read !== null) expect(read).toBe(`http://localhost:5179${path}`)
+  if (read !== null) expect(read).toBe(`${BASE}${path}`)
 
   const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1')
   expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1)
@@ -550,7 +552,7 @@ test('orang lain tidak bisa membuka panel, dan cookie serta header terkunci', as
 
   // Tanpa sesi, dan dengan sesi orang lain.
   await guest.goto(panel)
-  await expect(guest).toHaveURL('http://localhost:5179/')
+  await expect(guest).toHaveURL(`${BASE}/`)
   expect((await request.get(`/api/antrean/${id}`)).status()).toBe(404)
   await guest.getByRole('button', { name: 'Coba buat antrean' }).click()
   await guest.waitForURL('**/antrean/baru')

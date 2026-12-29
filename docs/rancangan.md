@@ -1,6 +1,6 @@
 # Rancangan Ambil Antrean
 
-Status: database, halaman ambil nomor, panel panggil, siaran langsung, layar TV, pengaturan, poster QR, dan halaman depan selesai dan diuji di laptop dengan tiruan Supabase. Juga sudah diuji di Supabase asli. Situsnya belum tayang. Diperbarui 29 Desember 2026.
+Status: database, halaman ambil nomor, panel panggil, siaran langsung, layar TV, pengaturan, poster QR, dan halaman depan selesai dan diuji di laptop dengan tiruan Supabase. Juga sudah diuji di Supabase asli. Sudah tayang di https://ambil-antrean.vercel.app. Diperbarui 29 Desember 2026.
 
 Ambil Antrean membuat tempat usaha apa pun bisa membuka antrean sendiri. Pengunjung scan QR, mengambil nomor tanpa akun, lalu memantau gilirannya dari HP.
 
@@ -244,12 +244,14 @@ Tugas harian: hapus antrean percobaan yang berumur lebih dari 24 jam, tutup sesi
 - Server berjalan di Tokyo (`hnd1`), sewilayah dengan database.
 - Tugas harian `/api/cron/cleanup` antara pukul 02.00 dan 03.00 WIB. Hanya menerima `CRON_SECRET` dari Vercel, dan aman kalau terpanggil dua kali.
 
-**Saat menayangkan:**
+**Diuji di situs yang sudah tayang (29 Desember 2026):**
 
-- Isi lima variabel dari `.env.supabase` di Vercel, hanya untuk Production. Pratinjau tidak boleh menyentuh data asli.
-- Pastikan tugas hariannya muncul dan jalan. Vercel tidak mengulang kalau gagal.
-- Uji pembatasan per alamat IP. Alamat pengunjung hanya dibaca di Vercel.
-- Pastikan QR di poster memakai alamat tetap situs, bukan alamat sementara Vercel.
+- Ke-21 alur lolos, termasuk QR poster yang memakai alamat tetap situs.
+- Batas 10 nomor per menit per jaringan tidak bisa diakali dengan header IP palsu, dan akun percobaan tercatat dengan IP pengunjung, bukan IP server.
+
+**Masih tersisa:**
+
+- Pastikan tugas harian menerima `CRON_SECRET` di Vercel. Nilai baru hanya berlaku setelah deploy ulang, dan Vercel tidak mengulang kalau gagal.
 - Uji beban sampai batas 200 koneksi, dan uji ulang setelah login Google dipasang.
 
 ## Batas versi pertama
@@ -279,7 +281,7 @@ Kekurangan yang diterima:
 2. Pengunjung mengambil nomor dan pemilik memanggil. **Selesai.** Uji 7 lolos.
 3. Pembaruan langsung dan layar TV. **Selesai.** 100 layar dan 50 pengambil nomor bersamaan lolos di laptop. Di Supabase asli juga lolos.
 4. Pengaturan dan poster QR. **Selesai.** Login Google menyusul, karena butuh proyek Google Cloud.
-5. Halaman depan, mode coba, uji aksesibilitas, dan README. **Selesai.** Tinggal penayangan.
+5. Halaman depan, mode coba, uji aksesibilitas, dan README. **Selesai dan sudah tayang.**
 
 ## Teknologi
 

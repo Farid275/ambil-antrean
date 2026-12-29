@@ -1,5 +1,7 @@
 # Ambil Antrean
 
+**[Coba di ambil-antrean.vercel.app](https://ambil-antrean.vercel.app)**
+
 Antrean online untuk klinik, barbershop, atau bazar. Pengunjung scan QR, mengambil nomor tanpa akun, lalu memantau gilirannya dari HP. Pemilik memanggil dari laptop, dan layar TV di ruang tunggu ikut menampilkan serta menyuarakan nomornya.
 
 ![Layar TV menampilkan nomor yang sedang dipanggil](docs/tv.png)
@@ -10,7 +12,7 @@ Antrean online untuk klinik, barbershop, atau bazar. Pengunjung scan QR, mengamb
 
 ![Halaman depan dengan contoh antrean di HP, panel, dan TV](docs/depan.png)
 
-**Status:** masih dikerjakan dan belum tayang. Yang sudah jalan: ambil nomor, panel panggil, pembaruan langsung, layar TV, pengaturan, poster QR, dan halaman depan. Berikutnya: penayangan dan login Google.
+**Status:** sudah tayang dan bisa dicoba tanpa akun. Antrean percobaan dihapus setelah 24 jam. Berikutnya: login Google, supaya pemilik bisa menyimpan antreannya.
 
 ## Menjalankan
 
@@ -38,6 +40,7 @@ Salin `.env.example` ke `.env.supabase` dan isi kuncinya. Berkas itu tidak ikut 
 | `npm run -s supabase:sql` | menulis semua migrasi jadi satu, untuk ditempel di SQL Editor |
 | `npm run supabase:check` | memeriksa kunci, hak akses, dan pengaturan proyek |
 | `npm run supabase:dev` | menjalankan aplikasi dengan data asli |
+| `BASE_URL=https://ambil-antrean.vercel.app npm run test:e2e` | uji seluruh alur di situs yang sudah tayang, dengan batas akun yang sama |
 | `TARGET=supabase npm run test:e2e` | uji seluruh alur di sana (membuat sekitar 20 akun percobaan, batasnya 30 per jam) |
 
 ## Cara kerjanya

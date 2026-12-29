@@ -1,6 +1,6 @@
 # Rancangan Ambil Antrean
 
-Status: database, halaman ambil nomor, panel panggil, siaran langsung, layar TV, pengaturan, dan poster QR selesai dan diuji di laptop dengan tiruan Supabase. Belum dipasang di Supabase asli. Diperbarui 28 Desember 2026.
+Status: database, halaman ambil nomor, panel panggil, siaran langsung, layar TV, pengaturan, dan poster QR selesai dan diuji di laptop dengan tiruan Supabase. Juga sudah diuji di Supabase asli. Situsnya belum tayang. Diperbarui 29 Desember 2026.
 
 Ambil Antrean membuat tempat usaha apa pun bisa membuka antrean sendiri. Pengunjung scan QR, mengambil nomor tanpa akun, lalu memantau gilirannya dari HP.
 
@@ -232,14 +232,19 @@ Tugas harian: hapus antrean percobaan yang berumur lebih dari 24 jam, tutup sesi
 
 **Belum pasti:** halaman harga Supabase tidak menyebut soal kartu. Beberapa sumber lain mengatakan tidak perlu. Pastikan saat mendaftar, sebelum menulis kode.
 
-**Wajib saat memasang di Supabase asli:**
+**Sudah dipasang dan diuji di Supabase asli (Tokyo, paket gratis, 29 Desember 2026):**
 
-- Nyalakan *Enable IP address forwarding* di Authentication > Rate Limits. Tanpa itu, semua orang berbagi satu jatah 30 akun percobaan per jam.
-- Nyalakan akun anonim di Authentication.
-- Matikan *Allow public access* di Realtime Settings, supaya hanya saluran privat yang bisa dipakai.
-- Uji sambungan ke saluran privat dengan kunci publik, dan uji beban sampai batas 200 koneksi dan 100 pesan per detik.
+- Akun anonim menyala, login email mati, *Enable IP address forwarding* menyala, dan akses publik Realtime mati. `npm run supabase:check` memeriksa semuanya kecuali penerusan alamat IP, yang dicek lewat `auth.sessions`.
+- 50 orang mengambil nomor bersamaan mendapat 50 nomor berbeda. 100 layar menerima semua siaran. Siaran dari kunci publik ditolak.
+- Permintaan server ke Supabase memakai HTTP/1.1 (`lib/supabase-fetch.ts`). `fetch` bawaan Node 26 mengantrekan POST di satu sambungan HTTP/2: 10 permintaan bersamaan butuh 2 detik, bukan 0,2 detik.
+- Di proyek yang baru dibuat, sambungan siaran pertama ditolak dengan `MissingPartition` sampai Realtime menyiapkan tabelnya. Layar tetap jalan dengan pengecekan berkala.
+
+**Masih wajib sebelum tayang:**
+
+- Jalankan server Vercel di wilayah yang sama dengan database (Tokyo, `hnd1`).
+- Pasang tugas harian yang memanggil `run_cleanup`.
 - Pastikan QR di poster memakai alamat tetap situs, bukan alamat sementara Vercel.
-- Uji ulang login, pembaruan sesi, siaran, dan hak akses bawaan. Tiruan lokal tidak menirukan semuanya.
+- Uji beban sampai batas 200 koneksi, dan uji ulang setelah login Google dipasang.
 
 ## Batas versi pertama
 
@@ -266,8 +271,8 @@ Kekurangan yang diterima:
 
 1. Database, fungsi, dan uji 1-6. **Selesai.**
 2. Pengunjung mengambil nomor dan pemilik memanggil. **Selesai.** Uji 7 lolos.
-3. Pembaruan langsung dan layar TV. **Selesai.** 100 layar dan 50 pengambil nomor bersamaan lolos di laptop. Batas Supabase asli belum diuji.
-4. Pengaturan dan poster QR. **Selesai.** Login Google menyusul, karena butuh proyek Supabase dan Google Cloud.
+3. Pembaruan langsung dan layar TV. **Selesai.** 100 layar dan 50 pengambil nomor bersamaan lolos di laptop. Di Supabase asli juga lolos.
+4. Pengaturan dan poster QR. **Selesai.** Login Google menyusul, karena butuh proyek Google Cloud.
 5. Halaman depan, mode coba, uji aksesibilitas, dan README.
 
 ## Teknologi

@@ -27,6 +27,17 @@ Buka http://localhost:5178.
 | `npm run build && npm run test:e2e` | uji seluruh alur di Chrome, termasuk aksesibilitas |
 | `npm run typecheck` | cek tipe |
 
+### Dengan Supabase asli
+
+Salin `.env.example` ke `.env.supabase` dan isi kuncinya. Berkas itu tidak ikut ke Git.
+
+| Perintah | Kegunaan |
+| --- | --- |
+| `npm run -s supabase:sql` | menulis semua migrasi jadi satu, untuk ditempel di SQL Editor |
+| `npm run supabase:check` | memeriksa kunci, hak akses, dan pengaturan proyek |
+| `npm run supabase:dev` | menjalankan aplikasi dengan data asli |
+| `TARGET=supabase npm run test:e2e` | uji seluruh alur di sana (membuat sekitar 20 akun percobaan, batasnya 30 per jam) |
+
 ## Cara kerjanya
 
 ```

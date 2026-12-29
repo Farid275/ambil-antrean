@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { cookieOptions } from './lib/cookies'
+import { supabaseFetch } from './lib/supabase-fetch'
 
 const isDev = process.env.NODE_ENV === 'development'
 
@@ -33,6 +34,7 @@ export async function proxy(request: NextRequest) {
   if (path === '/' || path.startsWith('/antrean') || path.startsWith('/api/antrean')) {
     const supabase = createServerClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
       cookieOptions,
+      global: { fetch: supabaseFetch },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(list, headers) {

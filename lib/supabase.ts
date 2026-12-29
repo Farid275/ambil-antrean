@@ -6,12 +6,13 @@ import { clientAddress } from './address'
 import { cookieOptions } from './cookies'
 import { env } from './env'
 import { isErrorCode, type Result } from './errors'
+import { supabaseFetch } from './supabase-fetch'
 
 async function cookieClient(key: string, headers: Record<string, string> = {}) {
   const store = await cookies()
   return createServerClient(env.supabaseUrl, key, {
     cookieOptions,
-    global: { headers },
+    global: { headers, fetch: supabaseFetch },
     cookies: {
       getAll: () => store.getAll(),
       setAll(list) {
@@ -43,7 +44,9 @@ export async function signInAnonymously() {
 
 /** Untuk permintaan pengunjung. Di database, kunci ini hanya bisa menjalankan fungsi visitor_*. */
 export const serviceClient = () =>
-  createClient(env.supabaseUrl, env.secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
+  createClient(env.supabaseUrl, env.secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: supabaseFetch },
+  })
 
 export async function rpc<T = null>(client: SupabaseClient, fn: string, args: Record<string, unknown> = {}): Promise<Result<T>> {
   const { data, error } = await client.rpc(fn, args)

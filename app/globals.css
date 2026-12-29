@@ -26,7 +26,7 @@ body {
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.7s var(--glide);
 }
-h1, h2, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1 { font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem); font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
 h2 { font-size: 1.1875rem; font-weight: 620; line-height: 1.3; }
@@ -114,8 +114,74 @@ html[data-called='true'] body { background: var(--lime); }
 .bar a { text-decoration: none; }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 620; }
 .narrow { width: min(36rem, 100%); padding-top: 1.5rem; }
-.home { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 24rem); gap: 3rem clamp(2rem, 8vw, 7rem); align-items: center; padding-top: clamp(1.5rem, 9vh, 6rem); }
-.home .hint { margin-top: 0.75rem; }
+
+/* ---------- halaman depan ---------- */
+/* Bidang warna yang diam. Tanpa ini, kaca hanya terlihat seperti kotak putih. */
+.home-page { position: relative; isolation: isolate; width: 100%; padding-top: 0.75rem; overflow: clip; }
+.home-page::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 60rem; background: radial-gradient(34rem 26rem at 88% 8rem, #0b5d4838, #0b5d4800), radial-gradient(30rem 24rem at 58% 36rem, #c9f26b66, #c9f26b00), radial-gradient(30rem 20rem at 4% 0, #0b5d481f, #0b5d4800); }
+.home-page > main, .home-foot { width: min(80rem, 100%); margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 3rem); }
+
+.glass { background: linear-gradient(135deg, #ffffffb3, #ffffff66); border: 1px solid #ffffffb3; box-shadow: inset 0 1px 1px #ffffffe6, 0 14px 34px -16px #0c2a2247, 0 2px 6px -2px #0c2a2214; -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); }
+.button.glass { color: var(--ink); }
+.button.glass:hover { background: var(--white); }
+
+.nav { position: sticky; top: 0.75rem; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: min(74rem, 100% - 2rem); min-height: 3.5rem; margin-inline: auto; padding: 0 0.75rem 0 1.25rem; white-space: nowrap; border-radius: 999px; }
+/* Lebih pekat dari tombol, karena halaman yang gelap bisa lewat di belakangnya. */
+.nav.glass { background: linear-gradient(135deg, #ffffffe0, #ffffffbf); }
+.nav nav { display: flex; }
+.nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 0.75rem; text-decoration: none; }
+.nav a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+
+.home { display: grid; grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 5vw, 4.5rem); align-items: center; padding-block: clamp(1.25rem, 4vh, 3.5rem) 3rem; }
+.home h1 { font-size: clamp(1.9rem, 1.4rem + 2vw, 2.75rem); }
+.home form .hint { margin-top: 0.75rem; }
+.home-section { padding-block: clamp(2.5rem, 7vw, 4.5rem); scroll-margin-top: 4rem; }
+.home-section h2 { font-size: clamp(1.4rem, 1.2rem + 0.9vw, 1.875rem); font-weight: 400; letter-spacing: -0.015em; }
+.home-section h3, .cases dt { font-size: 1.1875rem; font-weight: 620; line-height: 1.3; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 4vw, 3.5rem); margin-top: 2rem; counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps li::before { content: counter(step); display: block; margin-bottom: 0.75rem; color: var(--brand); font-size: 2.75rem; font-weight: 700; line-height: 1; }
+.steps p, .cases dd { margin-top: 0.35rem; color: var(--soft); text-wrap: pretty; }
+.cases { margin-top: 1.5rem; border-top: 1px solid var(--line); }
+.cases div { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 0 2rem; padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
+.cases dd { margin-top: 0; }
+.home-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-block: 1.5rem 3rem; }
+
+/* Contoh tiga layar. Terdaftar sebagai ukuran, supaya dihitung di sini dan bukan di dalam TV. */
+@property --demo-u { syntax: '<length>'; inherits: true; initial-value: 6px; }
+.demo { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); grid-template-areas: 'phone tv' 'phone panel' 'controls controls'; gap: 0.9rem 1.25rem; }
+.demo p { line-height: 1.3; }
+.demo-label { margin-bottom: 0.4rem; color: var(--soft); font-size: 0.875rem; }
+.demo-place { font-weight: 620; }
+.demo-tv { grid-area: tv; }
+.demo-phone { grid-area: phone; align-self: end; }
+.demo-panel { grid-area: panel; }
+.demo-tv .tv { --demo-u: 1cqi; --u: var(--demo-u); min-height: 0; gap: var(--u); padding: calc(2.6 * var(--u)); border-radius: 16px; box-shadow: 0 18px 34px -18px #0c2a2280; }
+.demo-tv .tv-now { padding-block: calc(1.4 * var(--u)); }
+.demo-tv .tv-number { font-size: calc(11.5 * var(--u)); }
+.demo-tv .tv-counter { font-size: calc(3.4 * var(--u)); }
+.demo-next { display: flex; gap: calc(3 * var(--u)); font-size: calc(3 * var(--u)); font-weight: 620; font-variant-numeric: tabular-nums; }
+.phone { display: grid; align-content: start; gap: 0.9rem; aspect-ratio: 9 / 18; padding: 2rem 0.7rem 1rem; border: 6px solid var(--ink); border-radius: 30px; background: var(--paper); font-size: 0.9375rem; box-shadow: 0 18px 34px -18px #0c2a2280; }
+.phone.is-called { background: var(--lime); }
+.phone .demo-place { padding-inline: 0.3rem; }
+.phone .ticket { filter: drop-shadow(0 8px 14px #0c2a2217); }
+.phone .ticket-top, .phone .ticket-stub { padding: 1rem; }
+.phone .ticket-number { font-size: 33cqi; }
+.phone .ticket-title { font-size: 1.125rem; }
+.phone-text { min-height: 2.6em; }
+.phone .people { margin-top: 0.6rem; }
+.people span { transition: flex-basis 0.45s var(--glide), min-width 0.45s var(--glide), margin 0.45s var(--glide), scale 0.45s var(--glide); }
+.people .is-gone { flex-basis: 0; min-width: 0; margin-left: -5px; scale: 1 0; }
+.demo-desk { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.25rem; padding: 0.9rem; border-radius: 16px; background: var(--white); box-shadow: 0 18px 34px -18px #0c2a2280; }
+.demo-desk .now { gap: 0.35rem; padding: 0.9rem 1rem; border-radius: 12px; }
+.demo-desk .now-number { font-size: min(4rem, 27cqi); }
+.demo-desk .button { margin-top: 0.4rem; padding-inline: 0.5rem; white-space: nowrap; }
+.button.is-pressed { background: var(--brand-press); scale: 0.95; }
+.demo-list > p { padding-block: 0.5rem; font-weight: 620; }
+.demo-list .rows li { min-height: 2.1rem; }
+.demo-controls { grid-area: controls; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.5rem; margin-top: 0.4rem; }
+.tv-number > span, .now-number > span { display: inline-block; animation: number-in 0.5s var(--glide); }
+@keyframes number-in { from { translate: 0 0.28em; } }
 
 /* ---------- panel ---------- */
 .panel { display: grid; gap: 1rem; }
@@ -212,7 +278,33 @@ html[data-called='true'] body { background: var(--lime); }
 
 @media (max-width: 52rem) {
   .poster-page { grid-template-columns: minmax(0, 40rem); }
-  .home, .panel-body { grid-template-columns: minmax(0, 1fr); }
+  .panel-body { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 62rem) {
+  .home { grid-template-columns: minmax(0, 1fr); }
+  .demo { width: min(46rem, 100%); }
+}
+@media (max-width: 40rem) {
+  .demo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-areas: 'tv tv' 'phone panel' 'controls controls'; gap: 0.9rem 0.75rem; }
+  .demo-tv .tv { --demo-u: 1.75cqi; }
+  .demo-phone, .demo-panel { align-self: start; }
+  .phone { padding: 1.4rem 0.45rem 0.6rem; border-width: 5px; border-radius: 24px; aspect-ratio: auto; }
+  .phone .ticket-top, .phone .ticket-stub { padding: 0.8rem; }
+  .demo-desk { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; padding: 0.6rem; }
+  .demo-desk .now { padding: 0.7rem 0.6rem; }
+  .demo-desk .button { padding-inline: 0; font-size: min(0.9375rem, 4vw); }
+  .demo-list .rows li:nth-child(n + 3) { display: none; }
+  .steps, .cases div { grid-template-columns: minmax(0, 1fr); }
+  .nav { position: static; padding-left: 0.9rem; }
+  .nav a { padding-inline: 0.5rem; }
+  .nav a[href='#cara-pakai'] { display: none; }
+}
+/* Kaca menjadi putih solid kalau tidak didukung atau tidak diinginkan. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .nav.glass { background: var(--white); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass, .nav.glass { background: var(--white); border-color: var(--edge-line); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (max-aspect-ratio: 1/1) {
   .tv { --u: 1.6vw; }
@@ -222,7 +314,7 @@ html[data-called='true'] body { background: var(--lime); }
   .tv-join { flex-direction: row-reverse; text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 @media (forced-colors: active) {
   .people span { background: CanvasText; }

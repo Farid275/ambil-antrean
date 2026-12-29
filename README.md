@@ -14,7 +14,7 @@ Antrean online untuk klinik, barbershop, atau bazar. Pengunjung scan QR, mengamb
 
 ## Menjalankan
 
-Butuh Node 24 atau lebih baru dan Google Chrome (untuk uji alur). Tidak perlu akun Supabase: di laptop, aplikasi memakai PostgreSQL sementara dan tiruan kecil Supabase. Datanya hilang saat dimatikan.
+Butuh Node 26 dan Google Chrome (untuk uji alur). Tidak perlu akun Supabase: di laptop, aplikasi memakai PostgreSQL sementara dan tiruan kecil Supabase. Datanya hilang saat dimatikan.
 
 ```bash
 npm install

@@ -239,10 +239,16 @@ Tugas harian: hapus antrean percobaan yang berumur lebih dari 24 jam, tutup sesi
 - Permintaan server ke Supabase memakai HTTP/1.1 (`lib/supabase-fetch.ts`). `fetch` bawaan Node 26 mengantrekan POST di satu sambungan HTTP/2: 10 permintaan bersamaan butuh 2 detik, bukan 0,2 detik.
 - Di proyek yang baru dibuat, sambungan siaran pertama ditolak dengan `MissingPartition` sampai Realtime menyiapkan tabelnya. Layar tetap jalan dengan pengecekan berkala.
 
-**Masih wajib sebelum tayang:**
+**Sudah disiapkan untuk Vercel (`vercel.json`):**
 
-- Jalankan server Vercel di wilayah yang sama dengan database (Tokyo, `hnd1`).
-- Pasang tugas harian yang memanggil `run_cleanup`.
+- Server berjalan di Tokyo (`hnd1`), sewilayah dengan database.
+- Tugas harian `/api/cron/cleanup` antara pukul 02.00 dan 03.00 WIB. Hanya menerima `CRON_SECRET` dari Vercel, dan aman kalau terpanggil dua kali.
+
+**Saat menayangkan:**
+
+- Isi lima variabel dari `.env.supabase` di Vercel, hanya untuk Production. Pratinjau tidak boleh menyentuh data asli.
+- Pastikan tugas hariannya muncul dan jalan. Vercel tidak mengulang kalau gagal.
+- Uji pembatasan per alamat IP. Alamat pengunjung hanya dibaca di Vercel.
 - Pastikan QR di poster memakai alamat tetap situs, bukan alamat sementara Vercel.
 - Uji beban sampai batas 200 koneksi, dan uji ulang setelah login Google dipasang.
 

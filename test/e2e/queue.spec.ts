@@ -151,6 +151,19 @@ test('halaman depan: contoh tiga layar bergerak bersama', async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+test('gambar tautan tersedia, dan tugas harian terkunci', async ({ page, request }) => {
+  await page.goto('/')
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Ambil Antrean')
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image')
+  const image = await request.get(new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!).pathname)
+  expect([image.status(), image.headers()['content-type']]).toEqual([200, 'image/png'])
+
+  for (const authorization of ['', 'Bearer ', 'Bearer undefined', 'Bearer salah']) {
+    expect((await request.get('/api/cron/cleanup', { headers: { authorization } })).status()).toBe(401)
+  }
+  expect((await request.post('/api/cron/cleanup')).status()).toBe(405)
+})
+
 test('halaman depan: diam kalau perangkat meminta gerakan dikurangi', async ({ browser }) => {
   const page = await (await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:5179' })).newPage()
   await page.goto('/')

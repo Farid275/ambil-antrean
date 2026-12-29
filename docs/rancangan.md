@@ -247,11 +247,12 @@ Tugas harian: hapus antrean percobaan yang berumur lebih dari 24 jam, tutup sesi
 **Diuji di situs yang sudah tayang (29 Desember 2026):**
 
 - Ke-21 alur lolos, termasuk QR poster yang memakai alamat tetap situs.
+- Tugas harian berjalan dengan `CRON_SECRET` yang benar dan menolak permintaan tanpa kunci.
 - Batas 10 nomor per menit per jaringan tidak bisa diakali dengan header IP palsu, dan akun percobaan tercatat dengan IP pengunjung, bukan IP server.
 
 **Masih tersisa:**
 
-- Pastikan tugas harian menerima `CRON_SECRET` di Vercel. Nilai baru hanya berlaku setelah deploy ulang, dan Vercel tidak mengulang kalau gagal.
+- Empat variabel Supabase di Vercel masih berlaku juga untuk Preview. Sebaiknya hanya Production.
 - Uji beban sampai batas 200 koneksi, dan uji ulang setelah login Google dipasang.
 
 ## Batas versi pertama

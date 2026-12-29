@@ -112,6 +112,55 @@ test('dilewati, dikembalikan, tambah orang, dan dibatalkan', async ({ page, brow
   await expect(guest.getByRole('button', { name: 'Ambil nomor' })).toBeVisible()
 })
 
+test('halaman depan: contoh tiga layar bergerak bersama', async ({ page }) => {
+  const problems = watch(page)
+  await page.goto('/')
+  const demo = page.getByRole('group', { name: 'Contoh antrean di tiga layar' })
+  const [tv, phone] = [demo.locator('.demo-tv'), demo.locator('.demo-phone')]
+  // Berjalan sendiri, lalu berhenti saat dijeda.
+  await expect(tv.getByText('A-013', { exact: true }).and(tv.locator('.tv-number *'))).toBeVisible()
+  await page.getByRole('button', { name: 'Jeda contoh' }).click()
+  const requests: string[] = []
+  page.on('request', (request) => requests.push(request.url()))
+  await expect(phone.getByText('1 orang lagi')).toBeVisible()
+  await page.waitForTimeout(4_000)
+  await expect(tv.locator('.tv-number')).toHaveText('A-013')
+
+  await demo.getByRole('button', { name: 'Panggil A-014' }).click()
+  await expect(phone.getByText('Kamu berikutnya')).toBeVisible()
+  await demo.getByRole('button', { name: 'Panggil A-015' }).click()
+  await expect(phone.getByText('Giliran kamu')).toBeVisible()
+  await expect(tv.locator('.tv-number')).toHaveText('A-015')
+  // HP yang sudah dipanggil diganti pengunjung berikutnya.
+  await demo.getByRole('button', { name: 'Panggil A-016' }).click()
+  await expect(phone.getByText('A-019')).toBeVisible()
+  await expect(phone.getByText('2 orang lagi')).toBeVisible()
+  await page.waitForTimeout(2_800)
+  await accessible(page)
+
+  for (const width of [768, 375, 320]) {
+    await page.setViewportSize({ width, height: 700 })
+    await noSideScroll(page)
+    const [button, box] = [await demo.getByRole('button', { name: /^Panggil/ }).boundingBox(), await demo.locator('.now').boundingBox()]
+    expect(button!.x + button!.width, `tombol di ${width}`).toBeLessThanOrEqual(box!.x + box!.width - 4)
+    const cut = await demo.getByRole('button', { name: /^Panggil/ }).evaluate((el) => el.scrollWidth - el.clientWidth)
+    expect(cut, `teks tombol di ${width}`).toBeLessThanOrEqual(0)
+  }
+  // Contohnya tidak menyentuh server.
+  expect(requests).toEqual([])
+  expect(problems).toEqual([])
+})
+
+test('halaman depan: diam kalau perangkat meminta gerakan dikurangi', async ({ browser }) => {
+  const page = await (await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:5179' })).newPage()
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Jalankan contoh' })).toBeVisible()
+  await page.waitForTimeout(4_500)
+  await expect(page.locator('.tv-number')).toHaveText('A-012')
+  await page.getByRole('button', { name: 'Panggil A-013' }).click()
+  await expect(page.locator('.tv-number')).toHaveText('A-013')
+})
+
 test('petugas membatalkan nomor hanya setelah konfirmasi', async ({ page, browser }) => {
   const path = await createQueue(page, 'Salon')
   const guest = await take(browser, path, 'Rina')

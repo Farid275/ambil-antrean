@@ -1,6 +1,6 @@
 # Rancangan Ambil Antrean
 
-Status: database, halaman ambil nomor, panel panggil, siaran langsung, layar TV, pengaturan, dan poster QR selesai dan diuji di laptop dengan tiruan Supabase. Juga sudah diuji di Supabase asli. Situsnya belum tayang. Diperbarui 29 Desember 2026.
+Status: database, halaman ambil nomor, panel panggil, siaran langsung, layar TV, pengaturan, poster QR, dan halaman depan selesai dan diuji di laptop dengan tiruan Supabase. Juga sudah diuji di Supabase asli. Situsnya belum tayang. Diperbarui 29 Desember 2026.
 
 Ambil Antrean membuat tempat usaha apa pun bisa membuka antrean sendiri. Pengunjung scan QR, mengambil nomor tanpa akun, lalu memantau gilirannya dari HP.
 
@@ -16,7 +16,7 @@ Ambil Antrean membuat tempat usaha apa pun bisa membuka antrean sendiri. Pengunj
 
 | Alamat | Isi |
 |---|---|
-| `/` | Penjelasan singkat dan contoh antrean yang bergerak. Tombol: **Buat antrean** dan **Coba tanpa masuk** |
+| `/` | Penjelasan singkat dan contoh antrean yang bergerak di HP, panel, dan TV. Tombol panelnya bisa ditekan. Tombol utama: **Coba buat antrean**. Tombol masuk ditambahkan bersama login Google |
 | `/masuk` | Masuk dengan Google |
 | `/antrean` | Daftar antrean milik pemilik |
 | `/antrean/baru` | Nama tempat, awalan nomor, jumlah loket, perkiraan menit per orang |
@@ -83,7 +83,7 @@ Lime hanya dipakai untuk nomor yang sedang dipanggil, supaya artinya selalu sama
 
 | Tempat | Permukaan | Alasan |
 |---|---|---|
-| Navbar, tombol kedua, dan kartu di halaman depan | Kaca | Memberi kesan yang sama dengan portfolio |
+| Navbar dan tombol kedua di halaman depan | Kaca | Memberi kesan yang sama dengan portfolio |
 | Nomor pengunjung dan panel panggil | Solid | Harus cepat terbaca dan ringan di HP murah |
 | Layar TV | Solid gelap | Dibaca dari jauh dan menyala berjam-jam |
 
@@ -96,7 +96,7 @@ Lime hanya dipakai untuk nomor yang sedang dipanggil, supaya artinya selalu sama
 - Ukuran judul sedang. Hanya nomor antrean yang sangat besar.
 - Halaman depan langsung memperlihatkan HP, panel, dan TV yang bergerak bersama.
 - Status selalu memakai teks, tidak hanya warna.
-- Animasi mati kalau perangkat meminta gerakan dikurangi.
+- Animasi mati kalau perangkat meminta gerakan dikurangi. Contoh di halaman depan bisa dijeda, dan berhenti sendiri saat tidak terlihat.
 - Panel bisa dipakai dengan keyboard, dan panggilan baru dibacakan pembaca layar.
 
 ## Database
@@ -273,7 +273,7 @@ Kekurangan yang diterima:
 2. Pengunjung mengambil nomor dan pemilik memanggil. **Selesai.** Uji 7 lolos.
 3. Pembaruan langsung dan layar TV. **Selesai.** 100 layar dan 50 pengambil nomor bersamaan lolos di laptop. Di Supabase asli juga lolos.
 4. Pengaturan dan poster QR. **Selesai.** Login Google menyusul, karena butuh proyek Google Cloud.
-5. Halaman depan, mode coba, uji aksesibilitas, dan README.
+5. Halaman depan, mode coba, uji aksesibilitas, dan README. **Selesai.** Tinggal penayangan.
 
 ## Teknologi
 

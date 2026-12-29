@@ -185,6 +185,7 @@ export async function startSupabaseLocal(port = 0) {
       SUPABASE_PUBLISHABLE_KEY: publishableKey,
       SUPABASE_SECRET_KEY: secretKey,
       NETWORK_HASH_SECRET: randomBytes(32).toString('hex'),
+      CRON_SECRET: randomBytes(32).toString('hex'),
     },
     async stop() {
       stopping = true

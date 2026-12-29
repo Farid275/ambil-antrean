@@ -32,6 +32,7 @@ function readEnv(): Env {
     !env.SUPABASE_PUBLISHABLE_KEY?.startsWith('sb_publishable_') && 'SUPABASE_PUBLISHABLE_KEY harus berawalan sb_publishable_',
     !env.SUPABASE_SECRET_KEY?.startsWith('sb_secret_') && 'SUPABASE_SECRET_KEY harus berawalan sb_secret_',
     (env.NETWORK_HASH_SECRET ?? '').length < 32 && 'NETWORK_HASH_SECRET minimal 32 karakter',
+    (env.CRON_SECRET ?? '').length < 32 && 'CRON_SECRET minimal 32 karakter',
   ].filter(Boolean)
   // Isinya tidak pernah ditulis ke layar, hanya nama yang salah.
   if (problems.length) throw new Error(`${FILE} belum benar:\n- ${problems.join('\n- ')}`)
